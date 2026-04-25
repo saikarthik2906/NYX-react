@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#000;color:#fff;min-height:100vh;overflow-x:hidden}
+  .noise{position:fixed;inset:0;opacity:.025;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+  /* ── NAV ── */
+  nav{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:20px 48px;border-bottom:1px solid rgba(255,255,255,.05);animation:fadeDown .6s ease both}
+  .logo-wrap{display:flex;align-items:center;gap:10px}
+  .logo-box{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:-.5px}
+  .logo-txt{font-weight:600;font-size:14px;letter-spacing:.5px}
+  .nav-links{display:flex;gap:32px}
+  .nav-links a{font-size:13px;color:#71717a;text-decoration:none;transition:color .2s}
+  .nav-links a:hover{color:#fff}
+  .nav-btn{font-size:13px;font-weight:500;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;transition:.15s}
+  .nav-btn:hover{background:rgba(255,255,255,.1)}
+  /* ── HERO ── */
+  .hero{position:relative;min-height:90vh;display:flex;align-items:center;padding:0 48px 48px;overflow:hidden}
+  .hero-glow{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(140,130,255,.18) 0%,transparent 70%);pointer-events:none}
+  .hero-left{flex:1;max-width:560px;position:relative;z-index:2}
+  .hero-right{flex:1;position:relative;z-index:2;display:flex;justify-content:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:11px;color:#a1a1aa;margin-bottom:24px;animation:fadeUp .5s .1s ease both}
+  .badge-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:pulse2 1.5s infinite}
+  h1{font-size:clamp(38px,5vw,68px);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:24px;animation:fadeUp .7s .2s ease both;background:linear-gradient(155deg,#fff 0%,#d4d4d4 45%,#909090 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .subtitle{font-size:17px;line-height:1.7;color:#71717a;margin-bottom:36px;animation:fadeUp .6s .35s ease both;max-width:480px}
+  .subtitle span{color:#d4d4d4}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;animation:fadeUp .6s .5s ease both}
+  .btn-primary{display:flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:14px;border:none;cursor:pointer;transition:.2s;font-family:inherit}
+  .btn-primary:hover{box-shadow:0 0 28px rgba(255,255,255,.22);transform:scale(1.02)}
+  .btn-ghost{display:flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-weight:500;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.05)}
+  .social-proof{display:flex;align-items:center;gap:12px;margin-top:36px;animation:fadeUp .5s .85s ease both}
+  .avatar-stack{display:flex}
+  .avatar{width:28px;height:28px;border-radius:50%;border:2px solid #000;margin-right:-8px}
+  .proof-txt{font-size:12px;color:#52525b}
+  .proof-txt b{color:#d4d4d4;font-weight:500}
+  /* ── DASHBOARD ── */
+  .dash-wrap{width:100%;max-width:440px;position:relative;perspective:1000px}
+  .dash-glow-bg{position:absolute;inset:-20px;border-radius:28px;background:radial-gradient(ellipse,rgba(150,140,255,.15) 0%,transparent 70%);pointer-events:none;filter:blur(20px)}
+  .dashboard{border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);backdrop-filter:blur(24px);overflow:hidden;animation:floatDash 6s ease-in-out infinite}
+  .dash-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .traffic-lights{display:flex;gap:6px}
+  .tl{width:9px;height:9px;border-radius:50%}
+  .dash-title{font-size:10px;color:#52525b;letter-spacing:.15em;font-weight:500}
+  .live-badge{display:flex;align-items:center;gap:5px;font-size:10px;color:#4ade80}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:pulse2 1.5s infinite}
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.05);padding:1px}
+  .metric-cell{background:#0a0a0a;text-align:center;padding:14px 8px}
+  .metric-label{font-size:10px;color:#52525b;margin-bottom:4px}
+  .metric-val{font-size:15px;font-weight:600;color:#fff}
+  .metric-dir{font-size:10px;margin-top:2px}
+  .up{color:#4ade80}.dn{color:#71717a}
+  .chart-area{padding:14px 18px 10px}
+  .chart-label{font-size:10px;color:#52525b;margin-bottom:8px}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:52px}
+  .bar{border-radius:2px 2px 0 0;background:rgba(255,255,255,.14);flex:1;animation:growBar .5s ease both}
+  .bar.hi{background:rgba(255,255,255,.45)}
+  .agents-row{display:flex;gap:6px;padding:10px 18px 14px}
+  .agent-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:10px;color:#a1a1aa;transition:.3s}
+  .pill-dot{width:5px;height:5px;border-radius:50%;animation:pulse2 1.5s infinite}
+  /* ── BENTO ── */
+  .bento-section{padding:96px 48px;position:relative;background:#000}
+  .section-eyebrow{text-align:center;font-size:10px;color:#52525b;letter-spacing:.25em;text-transform:uppercase;font-weight:500;margin-bottom:14px}
+  h2{text-align:center;font-size:clamp(28px,3.5vw,46px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;background:linear-gradient(155deg,#fff 0%,#888 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .section-sub{text-align:center;color:#52525b;font-size:15px;max-width:500px;margin:0 auto 56px;line-height:1.7}
+  /* SVG flow container */
+  .bento-wrap{position:relative;max-width:1100px;margin:0 auto}
+  .flow-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .bento-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative;z-index:1}
+  /* Card */
+  .agent-card{border-radius:20px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);backdrop-filter:blur(24px);padding:28px;position:relative;overflow:hidden;transition:border-color .2s;cursor:default}
+  .agent-card:hover{border-color:rgba(255,255,255,.2)}
+  .card-glow{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;border-radius:20px}
+  .agent-card:hover .card-glow{opacity:1}
+  .icon-box{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;border:1px solid;transition:transform .3s}
+  .agent-card:hover .icon-box{transform:scale(1.1) rotate(-4deg)}
+  .agent-live{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:10px;font-weight:500;letter-spacing:.08em}
+  .alv-dot{width:5px;height:5px;border-radius:50%;animation:pulse2 2s infinite}
+  .card-name{font-size:20px;font-weight:700;color:#fff;margin-bottom:4px}
+  .card-tag{font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:.15em;font-weight:500;margin-bottom:12px}
+  .card-desc{font-size:13px;color:#71717a;line-height:1.65;margin-bottom:22px}
+  .card-metric-wrap{border-top:1px solid rgba(255,255,255,.07);padding-top:16px}
+  .card-metric{font-size:26px;font-weight:800;color:#fff;margin-bottom:2px}
+  .card-metric-lbl{font-size:11px;color:#52525b}
+  .hint-row{display:flex;justify-content:center;align-items:center;gap:8px;color:#3f3f46;font-size:11px;margin-top:20px}
+  .hint-dot{width:4px;height:4px;border-radius:50%;background:#3f3f46}
+  .final-cta{display:flex;justify-content:center;margin-top:48px}
+  /* ── KEYFRAMES ── */
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes floatDash{0%,100%{transform:translateY(0) rotateX(2deg) rotateY(-3deg)}50%{transform:translateY(-10px) rotateX(-1deg) rotateY(3deg)}}
+  @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.3}}
+  @keyframes growBar{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1)}}
+  @keyframes flowDot{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+  @keyframes bspin{0%,100%{stroke-dashoffset:0}50%{stroke-dashoffset:80}}
+  @media(max-width:768px){
+    nav{padding:16px 20px}.nav-links{display:none}
+    .hero{flex-direction:column;padding:24px 20px 40px;gap:36px;min-height:auto}
+    .hero-right{display:none}
+    h1{font-size:36px}
+    .bento-section{padding:60px 20px}
+    .bento-grid{grid-template-columns:1fr;gap:12px}
+    .flow-svg{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<!-- ════════════════════════════════════════
+     SECTION 1 — HERO
+════════════════════════════════════════ -->
+
+<nav>
+  <div class="logo-wrap">
+    <div class="logo-box">N</div>
+    <span class="logo-txt">nyx.today</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">Features</a>
+    <a href="#">Pricing</a>
+    <a href="#">Docs</a>
+    <a href="#">Blog</a>
+  </div>
+  <button class="nav-btn">Sign In</button>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="hero-glow"></div>
+
+  <!-- Copy -->
+  <div class="hero-left">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Agentic AI Platform — Now Live
+    </div>
+
+    <h1>Stop Investing in&nbsp;Ads That Don't&nbsp;Convert.</h1>
+
+    <p class="subtitle">
+      Achieve predictable growth with AI-powered campaigns.
+      <span>Hire NYX AI-Agents</span> for effortless, autonomous scaling.
+    </p>
+
+    <div class="cta-row">
+      <button class="btn-primary">
+        Get Started
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+      </button>
+      <button class="btn-ghost">
+        <svg width="12" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        How it works
+      </button>
+    </div>
+
+    <div class="social-proof">
+      <div class="avatar-stack">
+        <div class="avatar" style="background:#6366f1"></div>
+        <div class="avatar" style="background:#ec4899"></div>
+        <div class="avatar" style="background:#14b8a6"></div>
+        <div class="avatar" style="background:#f59e0b"></div>
+      </div>
+      <span class="proof-txt">Trusted by <b>2,400+</b> growth teams worldwide</span>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="hero-right">
+    <div class="dash-wrap" id="dashWrap">
+      <div class="dash-glow-bg"></div>
+      <div class="dashboard">
+        <!-- title bar -->
+        <div class="dash-bar">
+          <div class="traffic-lights">
+            <div class="tl" style="background:#ff5f57"></div>
+            <div class="tl" style="background:#febc2e"></div>
+            <div class="tl" style="background:#28c840"></div>
+          </div>
+          <span class="dash-title">NYX COMMAND CENTER</span>
+          <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+        </div>
+        <!-- metrics -->
+        <div class="metrics-grid">
+          <div class="metric-cell"><div class="metric-label">CTR</div><div class="metric-val">4.7%</div><div class="metric-dir up">▲</div></div>
+          <div class="metric-cell"><div class="metric-label">ROAS</div><div class="metric-val">8.2×</div><div class="metric-dir up">▲</div></div>
+          <div class="metric-cell"><div class="metric-label">Spend</div><div class="metric-val">$12.4K</div><div class="metric-dir dn">▼</div></div>
+          <div class="metric-cell"><div class="metric-label">Conv.</div><div class="metric-val">1,247</div><div class="metric-dir up">▲</div></div>
+        </div>
+        <!-- spark chart -->
+        <div class="chart-area">
+          <div class="chart-label">Campaign Performance — Last 12h</div>
+          <div class="spark" id="spark"></div>
+        </div>
+        <!-- agent pills -->
+        <div class="agents-row">
+          <div class="agent-pill"><div class="pill-dot" style="background:#a78bfa;animation-delay:0s"></div>ImageCraft</div>
+          <div class="agent-pill"><div class="pill-dot" style="background:#38bdf8;animation-delay:.6s"></div>VideoVista</div>
+          <div class="agent-pill"><div class="pill-dot" style="background:#34d399;animation-delay:1.2s"></div>CamPulse</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     SECTION 2 — BENTO GRID
+════════════════════════════════════════ -->
+
+<section class="bento-section">
+  <div class="section-eyebrow">Agentic Workflow</div>
+  <h2>Three Agents. One Autonomous Growth Engine.</h2>
+  <p class="section-sub">NYX agents work in concert — passing signals, sharing context, and optimizing every layer of your funnel simultaneously.</p>
+
+  <div class="bento-wrap">
+
+    <!-- SVG Flow Lines -->
+    <svg class="flow-svg" viewBox="0 0 1100 420" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(167,139,250,0)"/>
+          <stop offset="50%" stop-color="rgba(167,139,250,0.5)"/>
+          <stop offset="100%" stop-color="rgba(56,189,248,0)"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(56,189,248,0)"/>
+          <stop offset="50%" stop-color="rgba(52,211,153,0.5)"/>
+          <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+        </linearGradient>
+        <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Connector line 1: card1 → card2 -->
+      <line id="line1" x1="366" y1="210" x2="734" y2="210" stroke="url(#g1)" stroke-width="1.5" filter="url(#glow2)" stroke-dasharray="6 4"/>
+      <!-- Connector line 2: card2 → card3 -->
+      <line id="line2" x1="734" y1="250" x2="366" y2="250" stroke="url(#g2)" stroke-width="1.5" filter="url(#glow2)" stroke-dasharray="6 4"/>
+
+      <!-- Traveling dot 1 -->
+      <circle id="dot1" r="4" fill="rgba(167,139,250,0.9)" filter="url(#glow2)"/>
+      <!-- Traveling dot 2 -->
+      <circle id="dot2" r="4" fill="rgba(52,211,153,0.9)" filter="url(#glow2)"/>
+    </svg>
+
+    <!-- Cards -->
+    <div class="bento-grid">
+
+      <!-- ImageCraft -->
+      <div class="agent-card" id="card1">
+        <div class="card-glow" style="background:radial-gradient(ellipse at top left,rgba(167,139,250,.1) 0%,transparent 60%)"></div>
+        <div class="icon-box" style="background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.25)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="agent-live" style="color:#a78bfa">
+          <div class="alv-dot" style="background:#a78bfa"></div>AI AGENT
+        </div>
+        <div class="card-name">ImageCraft</div>
+        <div class="card-tag">Visual Generation Agent</div>
+        <p class="card-desc">Autonomously generates on-brand ad creatives, product visuals, and social assets at scale — no designer required.</p>
+        <div class="card-metric-wrap">
+          <div class="card-metric">10× faster</div>
+          <div class="card-metric-lbl">creative output vs. manual workflows</div>
+        </div>
+      </div>
+
+      <!-- VideoVista -->
+      <div class="agent-card" id="card2">
+        <div class="card-glow" style="background:radial-gradient(ellipse at top left,rgba(56,189,248,.1) 0%,transparent 60%)"></div>
+        <div class="icon-box" style="background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.25)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </div>
+        <div class="agent-live" style="color:#38bdf8">
+          <div class="alv-dot" style="background:#38bdf8;animation-delay:.6s"></div>AI AGENT
+        </div>
+        <div class="card-name">VideoVista</div>
+        <div class="card-tag">Video Optimization Agent</div>
+        <p class="card-desc">Analyzes, trims, captions, and A/B tests video ads in real time. Maximizes view-through rates across every platform.</p>
+        <div class="card-metric-wrap">
+          <div class="card-metric">+63% VTR</div>
+          <div class="card-metric-lbl">avg. view-through rate lift</div>
+        </div>
+      </div>
+
+      <!-- CamPulse -->
+      <div class="agent-card" id="card3">
+        <div class="card-glow" style="background:radial-gradient(ellipse at top left,rgba(52,211,153,.1) 0%,transparent 60%)"></div>
+        <div class="icon-box" style="background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.25)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="agent-live" style="color:#34d399">
+          <div class="alv-dot" style="background:#34d399;animation-delay:1.2s"></div>AI AGENT
+        </div>
+        <div class="card-name">CamPulse</div>
+        <div class="card-tag">Real-Time Campaign Monitor</div>
+        <p class="card-desc">Watches every metric 24/7. Reallocates budget, pauses underperformers, and surfaces insights before you even wake up.</p>
+        <div class="card-metric-wrap">
+          <div class="card-metric">&lt; 90s</div>
+          <div class="card-metric-lbl">avg. anomaly response time</div>
+        </div>
+      </div>
+
+    </div><!-- /bento-grid -->
+
+    <div class="hint-row">
+      <div class="hint-dot"></div>
+      <span>Agents share context in real-time</span>
+      <div class="hint-dot"></div>
+    </div>
+  </div>
+
+  <div class="final-cta">
+    <button class="btn-primary" style="font-size:15px;padding:15px 32px">
+      Deploy Your Agents
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+// ── Spark bars ──
+const sparks=[30,55,42,78,60,90,74,95,82,100,88,96];
+const sparkEl=document.getElementById('spark');
+sparks.forEach((h,i)=>{
+  const b=document.createElement('div');
+  b.className='bar'+(i>=sparks.length-3?' hi':'');
+  b.style.height=h+'%';
+  b.style.animationDelay=(i*0.05)+'s';
+  sparkEl.appendChild(b);
+});
+
+// ── Parallax tilt on dashboard ──
+const hero=document.getElementById('hero');
+const dash=document.getElementById('dashWrap');
+hero.addEventListener('mousemove',e=>{
+  const r=hero.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const dx=(e.clientX-cx)/r.width, dy=(e.clientY-cy)/r.height;
+  dash.style.transform=`perspective(900px) rotateY(${dx*14}deg) rotateX(${-dy*8}deg) translateY(${dy*-6}px)`;
+  dash.style.transition='transform .08s ease-out';
+});
+hero.addEventListener('mouseleave',()=>{
+  dash.style.transform='perspective(900px) rotateX(2deg) rotateY(-3deg)';
+  dash.style.transition='transform 1s ease-out';
+});
+
+// ── Animated SVG dots traveling between bento cards ──
+const dot1=document.getElementById('dot1');
+const dot2=document.getElementById('dot2');
+let t1=0,t2=0.5,speed=0.004;
+
+function lerp(a,b,t){return a+(b-a)*t}
+function animateDots(){
+  // Dot1: left→right (366,210)→(734,210)
+  t1=(t1+speed)%1;
+  const x1=lerp(366,734,t1), y1=210;
+  dot1.setAttribute('cx',x1);
+  dot1.setAttribute('cy',y1);
+  dot1.setAttribute('opacity', t1<.1?t1/.1 : t1>.9?(1-t1)/.1 : 1);
+
+  // Dot2: right→left (734,250)→(366,250)
+  t2=(t2+speed)%1;
+  const x2=lerp(734,366,t2), y2=250;
+  dot2.setAttribute('cx',x2);
+  dot2.setAttribute('cy',y2);
+  dot2.setAttribute('opacity', t2<.1?t2/.1 : t2>.9?(1-t2)/.1 : 1);
+
+  requestAnimationFrame(animateDots);
+}
+animateDots();
+
+// ── Agent pill animation in dashboard ──
+const pills=document.querySelectorAll('.agent-pill');
+let pi=0;
+setInterval(()=>{
+  pills.forEach(p=>p.style.borderColor='rgba(255,255,255,.1)');
+  pills[pi%3].style.borderColor='rgba(255,255,255,.35)';
+  pi++;
+},1400);
+
+// ── IntersectionObserver fade-in for cards ──
+const cards=document.querySelectorAll('.agent-card');
+cards.forEach((c,i)=>{
+  c.style.opacity='0';
+  c.style.transform='translateY(28px)';
+  c.style.transition=`opacity .6s ${i*.12}s ease, transform .6s ${i*.12}s ease, border-color .2s`;
+});
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.opacity='1';
+      e.target.style.transform='translateY(0)';
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:.2});
+cards.forEach(c=>obs.observe(c));
+</script>
+</body>
+</html>
